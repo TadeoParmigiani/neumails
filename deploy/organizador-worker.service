@@ -1,0 +1,17 @@
+[Unit]
+Description=Organizador de correo - worker
+After=network.target postgresql.service
+
+[Service]
+User=organizador
+WorkingDirectory=/opt/organizador/server
+EnvironmentFile=/etc/organizador/env
+ExecStart=/usr/bin/node dist/src/worker.js
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
