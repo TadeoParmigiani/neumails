@@ -1,7 +1,10 @@
 {
   "name": "organizador-correo",
   "private": true,
-  "workspaces": ["server", "web"],
+  "workspaces": [
+    "server",
+    "web"
+  ],
   "scripts": {
     "dev:api": "npm run dev:api -w server",
     "dev:worker": "npm run dev:worker -w server",
@@ -10,6 +13,7 @@
     "create-admin": "npm run create-admin -w server",
     "build": "npm run build -w server && npm run build -w web",
     "test": "npm test -w server",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w web"
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "seed-demo": "npm run seed-demo -w server --"
   }
 }

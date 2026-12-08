@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router';
 import { AuthProvider, useAuth } from './auth';
 import { Account } from './pages/Account';
+import { Accounts } from './pages/Accounts';
+import { OAuthCallback } from './pages/OAuthCallback';
 import { AcceptInvite } from './pages/AcceptInvite';
 import { AdminUsers } from './pages/AdminUsers';
 import { Forgot } from './pages/Forgot';
@@ -19,8 +21,9 @@ function Layout() {
         <strong>Organizador</strong>
         <nav>
           <NavLink to="/" end>Dashboard</NavLink>
+          <NavLink to="/cuentas">Mis cuentas</NavLink>
           {user?.role === 'admin' && <NavLink to="/admin/usuarios">Usuarios</NavLink>}
-          <NavLink to="/cuenta">Mi cuenta</NavLink>
+          <NavLink to="/cuenta">Mi perfil</NavLink>
         </nav>
         <span className="spacer" />
         <span className="muted">{user?.name}</span>
@@ -56,6 +59,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/invitacion" element={<PublicOnly><AcceptInvite /></PublicOnly>} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route path="/" element={<Home />} />
+            <Route path="/cuentas" element={<Accounts />} />
+            <Route path="/oauth/callback/:provider" element={<OAuthCallback />} />
             <Route path="/cuenta" element={<Account />} />
             <Route path="/admin/usuarios" element={<RequireAuth admin><AdminUsers /></RequireAuth>} />
           </Route>

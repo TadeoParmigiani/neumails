@@ -43,3 +43,13 @@ div.actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .badge { display: inline-block; font-size: .8rem; padding: 2px 8px; border-radius: 10px; background: var(--bg); margin-right: 4px; }
 .badge.ok { color: var(--ok); background: #ecfdf3; }
 .badge.warn { color: var(--warn); background: #fffaeb; }
+
+.small { font-size: .85rem; }
+.nowrap { white-space: nowrap; }
+.ellipsis { max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { padding: 24px; text-align: center; background: var(--surface); border: 1px dashed var(--border); border-radius: 8px; color: var(--muted); }
+.connect { margin: 16px 0 8px; }
+button.danger { color: var(--error); }
+.badge.info { color: #175cd3; background: #eff8ff; }
+.badge.danger { color: var(--error); background: #fef3f2; }
+h2 { margin-top: 28px; }
