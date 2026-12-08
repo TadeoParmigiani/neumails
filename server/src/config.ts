@@ -17,7 +17,16 @@ const schema = z.object({
   SMTP_URL: z.string().optional(),
   MAIL_FROM: z.string().default('Organizador <no-reply@example.com>'),
   WEB_DIST_DIR: z.string().optional(),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  MICROSOFT_CLIENT_ID: z.string().optional(),
+  MICROSOFT_CLIENT_SECRET: z.string().optional(),
+  SYNC_INTERVAL_SECONDS: z.coerce.number().int().min(30).default(90),
 });
+
+function oauthClient(id: string | undefined, secret: string | undefined) {
+  return id && secret ? { clientId: id, clientSecret: secret } : undefined;
+}
 
 export type Config = ReturnType<typeof loadConfig>;
 
@@ -35,6 +44,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     smtpUrl: e.SMTP_URL || undefined,
     mailFrom: e.MAIL_FROM,
     webDistDir: e.WEB_DIST_DIR,
+    google: oauthClient(e.GOOGLE_CLIENT_ID, e.GOOGLE_CLIENT_SECRET),
+    microsoft: oauthClient(e.MICROSOFT_CLIENT_ID, e.MICROSOFT_CLIENT_SECRET),
+    syncIntervalSec: e.SYNC_INTERVAL_SECONDS,
     security: {
       sessionIdleMs: 30 * 60_000, // 30 min de inactividad
       sessionAbsoluteMs: 12 * 60 * 60_000, // 12 h en total

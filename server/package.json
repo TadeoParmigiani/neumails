@@ -12,7 +12,8 @@
     "start:api": "node dist/src/api.js",
     "start:worker": "node dist/src/worker.js",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed-demo": "tsx --env-file=../.env src/cli/seed-demo.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

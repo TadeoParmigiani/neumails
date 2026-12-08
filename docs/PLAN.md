@@ -6,7 +6,7 @@
 |---|---|---|
 | 0 | Servidor, dominio, Google Cloud, Microsoft Entra | Pendiente (Tadeo) — ver `FASE0.md` |
 | 1 | Usuarios y roles | **Hecha** (falta probarla en el servidor real) |
-| 2 | Cuentas de correo y sincronización | Próxima |
+| 2 | Cuentas de correo y sincronización | **Hecha** (falta probarla con cuentas reales: necesita las credenciales de la Fase 0) |
 | 3 | Dashboard, visor, Crear caso | — |
 | 4 | Reglas | — |
 | 5 | Tiempo real y doble factor | — |
@@ -34,13 +34,26 @@
 - **Correo saliente**: opcional (`SMTP_URL`). Sin SMTP, el Administrador copia los enlaces a mano.
 - **Rol "Operador"**: por ahora solo no ve la administración de usuarios. Como cuentas, carpetas y reglas son personales, Administrador y Operador usan el correo igual.
 
-## Fase 2: plan
+## Fase 2: qué quedó hecho
 
-- Tablas `mail_accounts` (proveedor, email, estado, cursor de sincronización: `historyId` de Gmail o `deltaLink` de Graph, tokens cifrados con `Sealer` y AAD = id de cuenta) y `messages` (solo metadatos y fragmento).
-- Rutas `/api/oauth/{google,microsoft}/start` y `/callback` con PKCE (S256) y `state` atado a la sesión, guardados en servidor con vencimiento corto.
-- Al conectar: se guarda el cursor actual (`users.getProfile().historyId` / delta inicial con `$deltatoken=latest`) para no traer correos viejos.
-- Trabajo `sync-account` cada 1–2 min por cuenta; `invalid_grant` → "Requiere reautorización"; errores repetidos → "Con error"; `historyId` vencido (404) → nuevo cursor sin traer historia.
-- Desconectar: borra tokens y se revoca en el proveedor.
+- Vista **Mis cuentas**: conectar Gmail y Outlook / Microsoft 365, varias cuentas por persona, estado (Conectada, Sincronizando, Requiere reautorización, Con error, Desconectada), última sincronización, último error, cantidad de correos. Botones: Sincronizar ahora, Reautorizar, Desconectar, Reconectar y Eliminar.
+- OAuth 2.0 con código de autorización, **PKCE (S256)** y `state` de un solo uso, que vence a los 10 min y queda atado a la sesión que lo pidió. Scopes: `gmail.readonly` en Google y `Mail.Read` + `offline_access` en Microsoft (más `openid`/`email`/`User.Read` para saber qué cuenta es).
+- El proveedor vuelve a `/oauth/callback/<proveedor>` (página del frontend), que reenvía `code` y `state` a la API. Así la cookie de sesión puede seguir siendo `SameSite=Strict`.
+- Tokens cifrados con AES-256-GCM, ligados a la cuenta. Se renuevan solos y se guarda el refresh token nuevo cuando el proveedor lo rota (Microsoft).
+- **No se traen correos viejos**: al conectar se toma un cursor que apunta a "ahora" (`historyId` de Gmail, `$deltatoken=latest` de Graph). Además se descarta cualquier correo con fecha anterior a la conexión.
+- El worker consulta cada cuenta cada 90 s (`SYNC_INTERVAL_SECONDS`) con `history.list` (Gmail) y delta de la bandeja de entrada (Graph). Guarda solo metadatos y un fragmento, sin duplicados.
+- Errores: permiso revocado o vencido → "Requiere reautorización" (deja de consultar). 3 fallos seguidos → "Con error", con espera creciente de hasta 30 min. Cursor vencido → toma uno nuevo y lo avisa.
+- Reautorizar conserva el cursor: se recupera lo que llegó mientras tanto. Reautorizar iniciando sesión con otra cuenta se rechaza.
+- Desconectar revoca el permiso en Google y borra los tokens. Los correos ya traídos se conservan. Eliminar borra la cuenta y sus correos de la app.
+- Privacidad: cada persona ve solo sus cuentas y correos. El Administrador tampoco ve los de otros.
+- Dashboard: lista provisoria de "Últimos correos recibidos" (la bandeja real llega en la Fase 3).
+- `npm run seed-demo -- <email>`: cuenta de demostración con correos de ejemplo, para ver la interfaz sin credenciales.
+
+### Límites conocidos de esta versión
+
+- **Microsoft**: se sigue solo la carpeta Bandeja de entrada. Los correos que una regla de Outlook mueve directo a otra carpeta no aparecen. Gmail sí ve todo lo que llega, salvo Spam, Enviados y Borradores.
+- **Gmail, adjuntos**: con solo metadatos, "tiene adjuntos" es una estimación (`multipart/mixed`). En la Fase 3 se confirma al abrir el correo.
+- Microsoft no permite revocar un solo token sin cerrar todas tus sesiones. Al desconectar se borran los tokens locales; el permiso se quita desde la cuenta de Microsoft ("Aplicaciones y servicios").
 
 ## Pendientes / a comprobar
 

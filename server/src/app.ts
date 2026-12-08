@@ -9,12 +9,27 @@ import type { Db } from './db.js';
 import { HttpError } from './errors.js';
 import { createMailer, type Mailer } from './mail.js';
 import { registerAuth } from './auth/plugin.js';
+import { createProviders, loadSealer, type MailDeps } from './mail/index.js';
+import { accountRoutes } from './routes/accounts.js';
 import { adminRoutes } from './routes/admin.js';
 import { authRoutes } from './routes/auth.js';
 import { invitationRoutes } from './routes/invitations.js';
 
-export async function buildApp(opts: { config: Config; db: Db; mailer?: Mailer; logger?: boolean }) {
+export async function buildApp(opts: {
+  config: Config;
+  db: Db;
+  mailer?: Mailer;
+  logger?: boolean;
+  /** Para tests: proveedores y clave maestra falsos. */
+  mail?: Partial<MailDeps>;
+}) {
   const { config, db } = opts;
+  const mail: MailDeps = {
+    db,
+    sealer: opts.mail?.sealer ?? loadSealer(config),
+    providers: opts.mail?.providers ?? createProviders(config),
+    syncIntervalSec: config.syncIntervalSec,
+  };
   const app = Fastify({
     logger: opts.logger ?? true,
     trustProxy: config.trustProxy,
@@ -52,6 +67,7 @@ export async function buildApp(opts: { config: Config; db: Db; mailer?: Mailer; 
   authRoutes(app, db, config, mailer);
   invitationRoutes(app, db, config);
   adminRoutes(app, db, config, mailer);
+  accountRoutes(app, config, mail);
 
   app.get('/api/health', async () => {
     await db.query('select 1');
