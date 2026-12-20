@@ -11,7 +11,7 @@ App web que lee (solo lectura) los correos de Gmail, Outlook y Microsoft 365 de 
 
 Guía paso a paso (Windows, macOS y Linux): **[docs/EJECUTAR-LOCAL.md](docs/EJECUTAR-LOCAL.md)**.
 
-Resumen, con Node 22+ y PostgreSQL 16:
+Resumen, con Node 22.22+ (LTS) y PostgreSQL 16:
 
 ```bash
 npm install

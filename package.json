@@ -15,5 +15,8 @@
     "test": "npm test -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "seed-demo": "npm run seed-demo -w server --"
+  },
+  "engines": {
+    "node": ">=22.22.0"
   }
 }

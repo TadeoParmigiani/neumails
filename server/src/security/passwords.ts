@@ -1,15 +1,18 @@
-import argon2 from 'argon2';
+// @node-rs/argon2 trae binarios ya compilados (Windows, macOS, Linux): no hace falta Visual Studio ni compilador.
+import { hash, verify, type Algorithm } from '@node-rs/argon2';
+
+const ARGON2ID = 2 as Algorithm; // Algorithm.Argon2id (es un const enum: no se puede importar como valor)
 
 // Parámetros argon2id (OWASP: m=19 MiB, t=2, p=1 como mínimo; usamos algo más).
-const OPTIONS = { type: argon2.argon2id, memoryCost: 64 * 1024, timeCost: 3, parallelism: 1 } as const;
+const OPTIONS = { algorithm: ARGON2ID, memoryCost: 64 * 1024, timeCost: 3, parallelism: 1 };
 
 export function hashPassword(password: string): Promise<string> {
-  return argon2.hash(password, OPTIONS);
+  return hash(password, OPTIONS);
 }
 
-export async function verifyPassword(hash: string, password: string): Promise<boolean> {
+export async function verifyPassword(hashed: string, password: string): Promise<boolean> {
   try {
-    return await argon2.verify(hash, password);
+    return await verify(hashed, password);
   } catch {
     return false;
   }

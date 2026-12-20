@@ -4,11 +4,17 @@ Funciona en Windows, macOS y Linux. Se hace una sola vez (pasos 1 a 5); después
 
 ## 1. Instalar lo necesario
 
-- **Node.js 22 o más nuevo** (versión LTS): https://nodejs.org. Para comprobarlo: `node -v`.
+- **Node.js 22.22 o más nuevo**: instalá la versión **LTS** de https://nodejs.org (instala encima de la anterior). Para comprobarlo, en una terminal nueva: `node -v`.
 - **PostgreSQL 16**: https://www.postgresql.org/download/. En Windows, el instalador pide una contraseña para el usuario `postgres`: anotala. Incluye `psql` y pgAdmin.
 - **Git**: https://git-scm.com.
 
 ## 2. Bajar el código
+
+> **Windows: no lo pongas dentro de OneDrive** (por ejemplo `Documentos` o `Escritorio` cuando están sincronizados). OneDrive bloquea los miles de archivos de `node_modules` mientras los sube y `npm install` falla con `EPERM`. Usá una carpeta fuera, como `C:\dev`:
+>
+> ```powershell
+> mkdir C:\dev; cd C:\dev
+> ```
 
 ```bash
 git clone https://github.com/TadeoParmigiani/neumails.git
@@ -120,6 +126,9 @@ npm test
 Usan la base `organizador_test`, que se borra y se recrea en cada corrida.
 
 ## Problemas comunes
+
+- **`EBADENGINE Unsupported engine` / `required: { node: '>=22.22.0' }`**: tu Node es viejo. Instalá la LTS de nodejs.org, cerrá y abrí la terminal, y repetí `npm install`.
+- **`EPERM: operation not permitted, rmdir ... node_modules`** (Windows): la carpeta está en OneDrive o un antivirus/editor tiene archivos abiertos. Mové el proyecto fuera de OneDrive, borrá `node_modules` y repetí `npm install`.
 
 - **`password authentication failed` / `ECONNREFUSED 5432`**: PostgreSQL no está corriendo o la contraseña de `DATABASE_URL` no coincide.
 - **`ENOENT ... dev-master.key`**: falta el paso de `gen-key`.
