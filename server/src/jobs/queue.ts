@@ -55,7 +55,7 @@ export async function failJob(db: Queryable, job: Job, error: unknown) {
   } else {
     const delaySec = Math.min(3600, 30 * 2 ** (job.attempts - 1));
     await db.query(
-      `update jobs set locked_at = null, last_error = $2, run_at = now() + make_interval(secs => $3) where id = $1`,
+      `update jobs set locked_at = null, last_error = $2, run_at = now() + make_interval(secs => $3::double precision) where id = $1`,
       [job.id, message, delaySec],
     );
   }

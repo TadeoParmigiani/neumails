@@ -21,7 +21,7 @@ export function Account() {
 
   return (
     <section className="page narrow">
-      <h1>Mi cuenta</h1>
+      <h1>Mi perfil</h1>
       <p>{user?.name} · {user?.email} · {user?.role === 'admin' ? 'Administrador' : 'Operador'}</p>
       <h2>Cambiar contraseña</h2>
       <form onSubmit={onSubmit}>

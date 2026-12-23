@@ -15,23 +15,23 @@ Reemplazar `<dominio>` por el dominio definitivo. Para desarrollo local se usa `
 - [ ] Pantalla de consentimiento OAuth: tipo **Externo**, nombre de la app, email de soporte, dominio autorizado `<dominio>`.
 - [ ] Scope: `https://www.googleapis.com/auth/gmail.readonly` (es un scope *restringido*). Agregar también `openid` y `email` para saber qué cuenta se conectó.
 - [ ] Credencial **ID de cliente OAuth → Aplicación web**, con URIs de redirección:
-  - `https://<dominio>/api/oauth/google/callback`
-  - `http://localhost:5173/api/oauth/google/callback`
+  - `https://<dominio>/oauth/callback/google`
+  - `http://localhost:5173/oauth/callback/google`
 - [ ] Publicar la app **"En producción"** sin verificar. Cada persona verá el aviso "Google no verificó esta app" y tendrá que entrar en "Avanzado". Límite de 100 usuarios.
-- [ ] Pasarme por un canal seguro (no por el chat) el *Client ID* y el *Client secret*; van en el archivo de entorno del servidor.
+- [ ] Mientras la app esté en "Prueba" (antes de publicarla), agregar en "Usuarios de prueba" las cuentas de Gmail que se van a conectar.
+- [ ] Copiar el *Client ID* y el *Client secret* en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` del `.env` (en tu computadora y luego en el servidor). No los pegues en el chat ni los subas a GitHub.
 
 ## Microsoft Entra (Outlook personal y Microsoft 365)
 
 - [ ] Registrar una app en Entra ID. Tipos de cuenta: **cuentas de cualquier directorio organizativo y cuentas personales de Microsoft** (para cubrir Outlook.com y el 365 de NeuralSoft).
 - [ ] Plataforma **Web** con URIs de redirección:
-  - `https://<dominio>/api/oauth/microsoft/callback`
-  - `http://localhost:5173/api/oauth/microsoft/callback`
+  - `https://<dominio>/oauth/callback/microsoft`
+  - `http://localhost:5173/oauth/callback/microsoft`
 - [ ] Permisos delegados de Microsoft Graph: `Mail.Read`, `offline_access`, `openid`, `email`, `User.Read`.
 - [ ] Crear un *client secret* y anotar su vencimiento (máx. 24 meses: poner un recordatorio para rotarlo).
+- [ ] Copiar el *Application (client) ID* y el **valor** del secret (no su ID) en `MICROSOFT_CLIENT_ID` y `MICROSOFT_CLIENT_SECRET` del `.env`.
 - [ ] **NeuralSoft (tadeo.parmigiani@neuralsoft.com)**: muchos tenants no dejan que un usuario apruebe por su cuenta apps de editores no verificados que piden `Mail.Read`. Si al conectar aparece "Se necesita aprobación del administrador", hay que pedirle al administrador de NeuralSoft que dé el consentimiento a la app (o que la apruebe desde el flujo de solicitudes de consentimiento). Conviene preguntarle antes.
 
-## Lo que necesito de vos para la Fase 2
+## Después de cargar las credenciales
 
-1. Client ID y secret de Google y de Microsoft (por canal seguro, o directamente en el servidor).
-2. Dominio, o seguimos con `localhost` hasta tenerlo.
-3. Repositorio Git donde subir el código (este entorno es temporal).
+Reiniciá la API y el worker. En **Mis cuentas** se habilitan los botones de conectar. Si al conectar la cuenta de NeuralSoft aparece "Tu organización exige que un administrador apruebe esta app", ese es el paso que falta del lado de NeuralSoft.

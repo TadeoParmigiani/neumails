@@ -1,8 +1,12 @@
 {
   "name": "organizador-correo",
   "private": true,
-  "workspaces": ["server", "web"],
+  "workspaces": [
+    "server",
+    "web"
+  ],
   "scripts": {
+    "dev": "concurrently -k -n api,worker,web -c blue,magenta,green \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
     "dev:api": "npm run dev:api -w server",
     "dev:worker": "npm run dev:worker -w server",
     "dev:web": "npm run dev -w web",
@@ -10,6 +14,13 @@
     "create-admin": "npm run create-admin -w server",
     "build": "npm run build -w server && npm run build -w web",
     "test": "npm test -w server",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w web"
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "seed-demo": "npm run seed-demo -w server --"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

@@ -5,10 +5,20 @@ import { createPool } from './db.js';
 import { migrate } from './migrate.js';
 import { purgeExpiredSessions } from './auth/sessions.js';
 import { enqueue, runOnce, type JobHandler } from './jobs/queue.js';
+import { syncAccount } from './mail/accounts.js';
+import { createProviders, loadSealer, type MailDeps } from './mail/index.js';
+import { scheduleDueSyncs } from './mail/schedule.js';
 
 const config = loadConfig();
 const db = createPool(config.databaseUrl);
 await migrate(db, console.log);
+
+const mail: MailDeps = {
+  db,
+  sealer: loadSealer(config),
+  providers: createProviders(config),
+  syncIntervalSec: config.syncIntervalSec,
+};
 
 const workerId = `${hostname()}:${process.pid}`;
 let stopping = false;
@@ -19,27 +29,31 @@ const handlers: Record<string, JobHandler> = {
   'purge-sessions': async () => {
     await purgeExpiredSessions(db, config.security);
     await db.query(`delete from password_resets where expires_at < now() - interval '7 days'`);
+    await db.query(`delete from oauth_states where expires_at < now()`);
     await db.query(`delete from jobs where done_at < now() - interval '7 days'`);
   },
-  // Fase 2: 'sync-account' (history.list de Gmail / delta de Graph cada 1-2 min).
+  'sync-account': async (job) => {
+    const r = await syncAccount(mail, String(job.payload.accountId));
+    if (r?.added) console.log(`cuenta ${job.payload.accountId}: ${r.added} correo(s) nuevo(s)`);
+  },
 };
 
-/** Tareas periódicas: se reencolan con dedupeKey para que haya una sola pendiente. */
 async function schedulePeriodic() {
   const nextHour = new Date(Date.now() + 60 * 60_000);
   await enqueue(db, 'purge-sessions', {}, { dedupeKey: 'purge-sessions', runAt: nextHour });
+  await scheduleDueSyncs(db);
 }
 
-console.log(`worker ${workerId} iniciado`);
+console.log(`worker ${workerId} iniciado (sincronización cada ${config.syncIntervalSec} s)`);
 let lastSchedule = 0;
 while (!stopping) {
   try {
-    if (Date.now() - lastSchedule > 60_000) {
+    if (Date.now() - lastSchedule > 15_000) {
       await schedulePeriodic();
       lastSchedule = Date.now();
     }
     const worked = await runOnce(db, workerId, handlers);
-    if (!worked) await sleep(2000);
+    if (!worked) await sleep(1000);
   } catch (err) {
     console.error('error en el worker', err);
     await sleep(5000);

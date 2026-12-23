@@ -3,6 +3,9 @@ import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { createPool, type Db } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
+import { randomBytes } from 'node:crypto';
+import type { MailProvider, ProviderId } from '../src/mail/types.js';
+import { Sealer } from '../src/security/crypto.js';
 import { hashPassword } from '../src/security/passwords.js';
 
 export const ORIGIN = 'http://localhost:5173';
@@ -12,21 +15,28 @@ export interface Ctx {
   app: FastifyInstance;
   db: Db;
   mails: { to: string; subject: string; text: string }[];
+  sealer: Sealer;
 }
 
-export async function setup(): Promise<Ctx> {
+export async function setup(providers: Partial<Record<ProviderId, MailProvider>> = {}): Promise<Ctx> {
   const config = loadConfig();
+  // Los tests borran el esquema entero: solo en una base de pruebas.
+  if (!new URL(config.databaseUrl).pathname.endsWith('_test')) {
+    throw new Error(`Los tests solo corren en una base cuyo nombre termine en _test (TEST_DATABASE_URL): ${config.databaseUrl}`);
+  }
   const db = createPool(config.databaseUrl);
   await db.query('drop schema public cascade; create schema public;');
   await migrate(db);
   const mails: Ctx['mails'] = [];
+  const sealer = Sealer.fromKey(randomBytes(32));
   const app = await buildApp({
     config,
     db,
     logger: false,
+    mail: { sealer, providers },
     mailer: { send: async (to, subject, text) => void mails.push({ to, subject, text }) },
   });
-  return { app, db, mails };
+  return { app, db, mails, sealer };
 }
 
 export async function teardown(ctx: Ctx) {
