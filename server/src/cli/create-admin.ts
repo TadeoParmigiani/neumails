@@ -18,8 +18,9 @@ async function ask(prompt: string): Promise<string> {
   const r = await lines.next();
   return r.done ? '' : r.value;
 }
-const email = (await ask('Email: ')).trim().toLowerCase();
-const name = (await ask('Nombre: ')).trim();
+// ADMIN_EMAIL / ADMIN_NAME / ADMIN_PASSWORD permiten correrlo sin preguntas (p. ej. en Codespaces).
+const email = (process.env.ADMIN_EMAIL ?? (await ask('Email: '))).trim().toLowerCase();
+const name = (process.env.ADMIN_NAME ?? (await ask('Nombre: '))).trim();
 const password = process.env.ADMIN_PASSWORD ?? (await ask('Contraseña (mín. 12, se ve al escribir): '));
 rl.close();
 

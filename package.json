@@ -6,6 +6,7 @@
     "web"
   ],
   "scripts": {
+    "dev": "concurrently -k -n api,worker,web -c blue,magenta,green \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
     "dev:api": "npm run dev:api -w server",
     "dev:worker": "npm run dev:worker -w server",
     "dev:web": "npm run dev -w web",
@@ -18,5 +19,8 @@
   },
   "engines": {
     "node": ">=22.22.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

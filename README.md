@@ -9,7 +9,7 @@ App web que lee (solo lectura) los correos de Gmail, Outlook y Microsoft 365 de 
 
 ## Desarrollo local
 
-Guía paso a paso (Windows, macOS y Linux): **[docs/EJECUTAR-LOCAL.md](docs/EJECUTAR-LOCAL.md)**.
+Guía paso a paso: **[docs/EJECUTAR-LOCAL.md](docs/EJECUTAR-LOCAL.md)**. Sin instalar nada: abrí el repositorio en **GitHub Codespaces** (Code → Codespaces); se prepara solo y se entra con `demo@demo.local` / `demo-demo-1234`.
 
 Resumen, con Node 22.22+ (LTS) y PostgreSQL 16:
 
@@ -20,9 +20,7 @@ npm run gen-key -w server -- dev-master.key
 npm run migrate
 npm run create-admin
 npm run seed-demo -- tu@email.com   # opcional: correos de ejemplo
-npm run dev:api      # terminal 1
-npm run dev:worker   # terminal 2
-npm run dev:web      # terminal 3 → http://localhost:5173
+npm run dev          # API + worker + frontend → http://localhost:5173
 ```
 
 ## Tests

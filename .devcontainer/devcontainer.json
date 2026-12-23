@@ -1,0 +1,18 @@
+{
+  // Entorno listo para usar en GitHub Codespaces (o en VS Code con Dev Containers):
+  // Node + PostgreSQL, base creada, usuario de prueba y correos de ejemplo.
+  "name": "neumails",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "App", "onAutoForward": "openBrowser" },
+    "3000": { "label": "API (interna)", "onAutoForward": "ignore" }
+  },
+  // Una sola vez, al crear el entorno.
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  // Cada vez que se abre: arranca API, worker y frontend en la terminal.
+  "postAttachCommand": "bash .devcontainer/start.sh",
+  "hostRequirements": { "cpus": 2 }
+}
